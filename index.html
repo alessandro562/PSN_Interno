@@ -1,0 +1,822 @@
+<!doctype html><html><head><meta charset='utf-8'><title>PSN Product Technology Dossier</title>
+<style>
+body{font-family:Inter,Arial,sans-serif;background:#f6f8fb;color:#162033;margin:0;line-height:1.55}
+main{max-width:1180px;margin:0 auto;padding:36px 28px 80px;background:white;box-shadow:0 10px 40px rgba(16,42,84,.08)}
+h1{color:#0f2547;font-size:38px;letter-spacing:-.03em;border-bottom:2px solid #d8dee9;padding-bottom:16px}
+h2{color:#12325f;margin-top:34px;border-top:1px solid #e3e8f0;padding-top:22px}
+h3{color:#163b73;margin-top:28px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0 22px}
+th,td{border:1px solid #d8dee9;padding:9px 10px;vertical-align:top}
+th{background:#eef3fa;color:#34435a;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+blockquote{border-left:4px solid #163b73;background:#f0f4fa;margin:16px 0;padding:12px 18px;color:#334}
+code{background:#eef1f6;padding:2px 5px;border-radius:4px}
+li{margin:4px 0}
+</style>
+</head><body><main><pre># WDA × PSN — Product &amp; Technology Research Dossier
+
+**Uso:** interno WDA  
+**Perimetro:** prodotti, tecnologie, funzionamento, domande tecniche probabili PSN  
+**Fonti utilizzate:** cartella Drive condivisa dall’utente: deck, appunti Gemini, shortlist riepilogativa, materiali tecnici disponibili.  
+**Nota:** in questa versione non sono state integrate fonti web esterne. Le informazioni non presenti nei materiali sono marcate come **da verificare**.
+
+---
+
+## 0. Analisi spietata: dove siete forti e dove siete scoperti
+
+La dashboard è utile come front-end di presentazione, ma non basta per reggere una discussione prodotto-tecnologia con PSN. Il rischio maggiore non è “non sapere una risposta”, ma dare una risposta troppo sicura su elementi che oggi sono solo dichiarazioni della startup.
+
+Per ogni startup bisogna essere in grado di spiegare:
+
+1. **Che cosa fa il prodotto, concretamente.**
+2. **Quale tecnologia usa.**
+3. **Quali dati, fonti, sensori o asset servono.**
+4. **Che cosa succede dentro il sistema.**
+5. **Quale output produce.**
+6. **Chi lo usa operativamente.**
+7. **Dove si integra nei processi PA.**
+8. **Qual è il vantaggio rispetto alle alternative.**
+9. **Che cosa è già pronto e che cosa è roadmap.**
+10. **Quali domande devono ancora essere poste alla startup.**
+
+Il livello giusto non è “pitch commerciale”, ma **capacità di interrogazione tecnica**. Dovete arrivare al punto in cui PSN può fare domande dure e voi sapete distinguere tra fatto emerso nei materiali, claim dichiarato dalla startup, interpretazione WDA e punto ancora da verificare.
+
+---
+
+## 1. Mappa tecnologica delle 8 startup
+
+| Startup | Prodotto in concreto | Tecnologia centrale | Categoria tecnica | Punto da non confondere |
+|---|---|---|---|---|
+| **iotilize.me** | Sensori + piattaforma per monitorare container rifiuti | IoT, sensori volumetrici, GPS, accelerometro, dashboard cloud | Hardware-enabled SaaS / Smart Waste | Non è solo software: il valore dipende dall’affidabilità fisica dei sensori |
+| **FEDRO** | Layer che pulisce e riconcilia dati PA frammentati | Data ingestion, schema matching, normalizzazione, deduplica, ontologie/grafo | Data Quality / Smart Data Integration | Non è un ETL generico; va verificato però quanto sia già prodotto e quanto prototipo |
+| **TALPA Inspection** | Ispezione corrosione interna su cemento armato | Sensore contactless, getto d’acqua, potenziale di corrosione, drone, digital twin | NDT / Infrastructure Inspection | Non è “un drone con camera”: il core è la misura elettrochimica della corrosione |
+| **Surwiz** | Analizza feedback aperti e genera action plan | NLP, LLM, prompt configuration, text clustering, report generation | GenAI Feedback Analytics | Non è solo survey: il valore è trasformare testo aperto in azioni |
+| **Act4City** | Assistente AI comunale multicanale | Scraping, knowledge base, RAG/agentic AI, WhatsApp/Telegram/telefono/web | Municipal Conversational AI | Non è solo chatbot: include knowledge management e analytics cittadini |
+| **Heres / ASK4PA** | Piattaforma modulare per orientamento, ticket, comunicazioni, voice | Multi-agent orchestration, RAG, N8N, LLM model-agnostic, dashboard | Agentic Workflow Automation | Non va confusa con Act4City: è più orientata a workflow e moduli operativi |
+| **Civimatica** | Device edge AI per traffico, parcheggi, digital twin urbano | Edge computer vision, sensori, metadati anonimi, simulazione, digital twin | Edge AI / Smart Mobility | Rischio privacy alto: bisogna spiegare bene cosa resta sul device e cosa viene trasmesso |
+| **ContinualIST** | Forecasting zero-shot su serie temporali | Time Series Foundation Model, continual learning, anomaly detection, API/SDK | Forecasting AI / Critical Assets | Non è una piattaforma FinOps completa: è un motore di forecasting/anomaly detection |
+
+---
+
+## 2. Glossario tecnico minimo da padroneggiare
+
+**IoT sensor platform** — sistema che combina dispositivi fisici, connettività, cloud e dashboard. Nel caso iotilize.me, il sensore misura condizioni del container e invia dati alla piattaforma.
+
+**Data ingestion** — acquisizione di dati da fonti diverse: file, database, API, PDF, export gestionali.
+
+**Schema matching** — riconoscimento automatico che campi con nomi diversi rappresentano lo stesso concetto. Esempio: “cognome”, “richiedente TXT”, “surname”.
+
+**Entity resolution** — tecnica per capire se due record si riferiscono alla stessa entità. Esempio: “Mario Rossi”, “M. Rossi”, “Rossi Mario”.
+
+**Ontologia / Knowledge graph** — struttura che rappresenta relazioni tra entità, attributi e concetti. Per FEDRO significa trasformare dati separati in una vista semanticamente coerente.
+
+**RAG — Retrieval Augmented Generation** — tecnica con cui un LLM risponde usando fonti documentali recuperate da una knowledge base, invece di basarsi solo sulla memoria del modello.
+
+**AI Agent** — componente AI che non si limita a rispondere, ma può interpretare un intento, pianificare passaggi, chiamare strumenti, attivare flussi e produrre output operativo.
+
+**Orchestratore** — componente che decide quale agente o modulo deve intervenire, mantiene contesto e coordina più step.
+
+**Edge AI** — AI eseguita direttamente sul dispositivo fisico, non solo in cloud. Nel caso Civimatica, è cruciale per la privacy: l’idea è trasformare video in metadati prima dell’invio.
+
+**Digital twin** — rappresentazione digitale di un asset o ambiente fisico. Può essere un ponte, una città, una rete di mobilità, un’infrastruttura.
+
+**Time Series Foundation Model** — modello AI addestrato su molte serie temporali diverse, capace di fare previsioni su nuove serie senza training specifico caso per caso.
+
+**Zero-shot forecasting** — capacità di generare previsioni su una nuova serie temporale senza addestrare un modello dedicato su quel dataset. Non significa “senza dati” o “sempre accurato”: significa senza training custom; la performance va comunque testata.
+
+---
+
+# 3. iotilize.me — Product &amp; Technology Deep Dive
+
+## 3.1 Spiegazione chiara
+
+iotilize.me è una piattaforma per digitalizzare container di rifiuti industriali. Installa sensori sui container e permette di sapere da remoto dove si trova ogni container, quanto è pieno, se si è mosso, se è stato caricato/scaricato, se ci sono condizioni anomale come alte temperature e quando conviene svuotarlo.
+
+La soluzione ha due livelli:
+1. **Software base:** catalogazione e gestione dei container, anagrafica, posizione, richieste di svuotamento.
+2. **Hardware IoT:** sensori fisici che automatizzano la raccolta dati.
+
+## 3.2 Tecnologia
+
+| Componente | Funzione |
+|---|---|
+| Sensore IoT | Misura livello di riempimento, temperatura, umidità, movimento, carico/scarico |
+| GPS | Localizza il container |
+| Accelerometro | Rileva movimento, ribaltamento, spostamenti |
+| Dashboard cloud | Visualizza flotta, mappa, stato container, richieste |
+| App / piattaforma desktop | Gestione operativa e catalogazione |
+| API / integrazione | Collegamento con gestionali e system integrator |
+| Sensori terzi | Radar, LoRaWAN o altri device per cisterne, silos, caditoie |
+
+## 3.3 Use case concreti
+
+**Centro di raccolta comunale.** Container monitorati in tempo reale; l’ente sa quali sono pieni e quali no. Possibile dashboard per cittadini per indicare se un centro è disponibile per conferire un certo rifiuto.
+
+**Isole ecologiche plug&amp;play.** Sensori su container, mastelli e cassonetti per tracciare flussi, quantità, ESG e ritiri.
+
+**Porti e ferrovie.** Monitoraggio container rifiuti in porti o aree ferroviarie. Caso citato: rifiuti scaricati dai treni e cisterne per reflui liquidi.
+
+**Caditoie e tombini.** Use case potenziale, ma non pronto: richiede R&amp;D, device a basso consumo, probabilmente LoRaWAN, e test su scala urbana.
+
+## 3.4 Differenziazione
+
+Il vantaggio non è “avere una dashboard”, ma unire sensore fisico, tracking asset, previsione operativa, modello economico a consumo e integrazione con logistica rifiuti.
+
+Rispetto a un GPS tracker, aggiunge il dato operativo: **quanto è pieno e se va svuotato**.
+
+Rispetto a un gestionale waste management, aggiunge il dato fisico real-time dal container.
+
+## 3.5 Domande PSN probabili e risposte
+
+| Domanda | Risposta consigliata |
+|---|---|
+| Misura volume o peso? | Nei materiali emerge misura del livello/riempimento e stima del peso. Il peso effettivo va validato contro pesa reale; nei use case dichiarati la stima peso ha raggiunto accuratezze interessanti, ma va verificata per materiale e contesto. |
+| Funziona con tutti i rifiuti? | È pensata per rifiuti industriali e container. L’applicabilità a rifiuti urbani/cassonetti richiede valutazione del contenitore e del sensore più adatto. |
+| Che succede se manca rete? | Punto da verificare: serve sapere se il device ha buffer locale e invia dati quando torna connettività. |
+| Chi mantiene i sensori? | Punto critico da chiarire prima del POC: installazione, manutenzione, sostituzione, batteria, SLA. |
+| È già usabile in PA? | Sì su use case specifici come centri raccolta, municipalizzate, porti/ferrovie. Il caso caditoie/tombini è più sperimentale. |
+| Perché non basta un gestionale rifiuti? | Il gestionale gestisce flussi amministrativi; iotilize.me aggiunge telemetria fisica real-time sul container. |
+
+## 3.6 Cose da non dire
+
+- Non dire che è “la soluzione completa per la gestione rifiuti della PA”.
+- Non dire che il caso tombini è pronto.
+- Non dire che tutte le metriche sono generalizzabili a qualunque contesto.
+- Non promettere integrazione automatica con ogni gestionale.
+
+## 3.7 Informazioni da chiedere subito
+
+1. Scheda tecnica sensori.
+2. Durata batteria.
+3. Accuratezza per materiale/rifiuto.
+4. Data flow.
+5. API docs.
+6. Piano manutenzione.
+7. Pricing POC.
+8. Referenze con metriche validate.
+9. Requisiti connettività.
+10. Gestione offline.
+
+---
+
+# 4. FEDRO — Product &amp; Technology Deep Dive
+
+## 4.1 Spiegazione chiara
+
+FEDRO lavora sul problema più strutturale della PA: i dati esistono, ma sono dispersi, incoerenti, duplicati e difficili da usare. Il prodotto acquisisce dati da fonti diverse e li trasforma in una vista coerente e interrogabile.
+
+Non sostituisce i gestionali esistenti. Si posiziona sopra di essi come layer di qualità e integrazione.
+
+## 4.2 Tecnologia
+
+| Step | Funzione |
+|---|---|
+| Ingestion | Acquisisce PDF, file, database, API, export gestionali |
+| Type recognition | Capisce che tipo di dato sta leggendo |
+| Schema matching | Riconosce campi simili con nomi diversi |
+| Normalizzazione | Standardizza valori, corregge varianti e incoerenze |
+| Entity resolution | Deduplica record e nodi |
+| Ontologia / grafo | Crea una struttura relazionale tra fonti |
+| Human-in-the-loop | Segnala ambiguità all’operatore |
+| Output | Vista centralizzata per BI, chatbot, analytics |
+
+## 4.3 Use case concreti
+
+**Comune di Teramo — ZTL.** File PDF strutturati dei ticket ZTL da trasformare in formato tabellare e collegare all’anagrafica cittadino per verificare autodichiarazioni.
+
+**Comune di Brescia — digital twin.** Il comune dispone di un gemello digitale ma fatica a integrare rapidamente nuove sorgenti dati.
+
+**Data preparation per AI.** Prima di un chatbot o di una dashboard, FEDRO può rendere coerenti le fonti dati.
+
+## 4.4 Differenziazione
+
+FEDRO va spiegato contro tre alternative:
+1. **ETL enterprise:** potente ma costoso, complesso, spesso sovradimensionato.
+2. **Consulenza custom:** efficace nel singolo progetto ma poco scalabile.
+3. **Lavoro manuale degli operatori ponte:** fragile, lento, non difendibile.
+
+Il vantaggio proposto è una combinazione di verticalità sulla PA italiana, automazione, trasparenza, controllo umano e non sostituzione dei sistemi esistenti.
+
+## 4.5 Punto debole principale
+
+FEDRO è ancora pre-MVP / TRL 3-4. Questo non è un problema se viene presentata come opportunità di co-design, ma sarebbe un problema se venisse presentata come prodotto pronto.
+
+La domanda centrale di PSN sarà: **“Che cosa esiste già oggi e che cosa è ancora da costruire?”**
+
+## 4.6 Domande PSN probabili e risposte
+
+| Domanda | Risposta consigliata |
+|---|---|
+| È un prodotto pronto? | È in fase prototipale/pre-MVP. Il valore per PSN sarebbe un POC circoscritto su dataset reale, non un deployment immediato enterprise. |
+| In cosa è diverso da Talend/Qlik? | Non è una piattaforma generalista di data integration; è un layer leggero e verticale sulla qualità del dato PA, con focus su frammentazione, deduplica, ontologie e controllo umano. |
+| Quanto è accurato? | La startup punta a &gt;90% di qualità/accuratezza, ma il dato va verificato su dataset reale. |
+| Come gestisce errori? | Le ambiguità restano tracciabili e verificabili dall’operatore. Questo è un punto forte, ma va visto in demo. |
+| Serve cambiare i gestionali? | No, la logica dichiarata è valorizzare i sistemi esistenti senza sostituirli. |
+
+## 4.7 Cose da non dire
+
+- Non dire che FEDRO è già production-ready.
+- Non dire che sostituisce data platform enterprise.
+- Non dire che risolve automaticamente ogni problema di interoperabilità.
+- Non promettere accuratezza &gt;90% senza test sul caso specifico.
+
+## 4.8 Informazioni da chiedere subito
+
+1. Demo prototipo.
+2. Roadmap MVP.
+3. Dataset supportati.
+4. Esempi prima/dopo.
+5. Metriche accuratezza.
+6. Data flow.
+7. Deployment model.
+8. Pricing POC.
+9. Effort umano richiesto.
+10. Ownership delle ontologie/mapping.
+
+---
+
+# 5. TALPA Inspection — Product &amp; Technology Deep Dive
+
+## 5.1 Spiegazione chiara
+
+TALPA non è una società di droni. Il drone è solo il veicolo. Il prodotto è una tecnologia di ispezione non distruttiva per misurare il rischio di corrosione nell’acciaio interno al cemento armato.
+
+Il problema è che la corrosione interna può essere invisibile dall’esterno. TALPA misura un dato elettrochimico prima che il danno sia visibile.
+
+## 5.2 Tecnologia
+
+| Componente | Funzione |
+|---|---|
+| Payload brevettato | Misura elettrochimica contactless |
+| Getto d’acqua | Permette la misurazione senza contatto fisico manuale |
+| Drone commerciale | Trasporta il payload |
+| Misura potenziale di corrosione | Indicatore del rischio che l’acciaio interno si stia corrodendo |
+| Digital twin | Visualizza dati su modello 3D |
+| Fotogrammetria/metadati | Foto geolocalizzate al centimetro, storico e difetti visivi |
+| Piattaforma cloud | Visualizzazione, confronto, report, gestione dati |
+
+### Concetto chiave: “dati invisibili”
+
+Il dato invisibile è il potenziale di corrosione dell’armatura interna. Non è visibile da camera o occhio umano, perché anticipa crepe, spalling e degrado visibile.
+
+## 5.3 Use case concreti
+
+**Ponte o viadotto.** Mappa del rischio corrosione, priorità interventi, riduzione ponteggi e chiusure.
+
+**Diga / idroelettrico.** Ispezione aree difficili da raggiungere e storico digitale.
+
+**Piattaforme offshore / mining / nucleare.** Stesso problema tecnico: cemento armato e corrosione.
+
+## 5.4 Differenziazione
+
+| Alternativa | Limite |
+|---|---|
+| Drone visuale | Vede difetti esterni, non corrosione interna precoce |
+| Ispezione manuale half-cell | Richiede contatto, operatori, ponteggi o accesso fisico |
+| Robot inspection | Più lento e meno flessibile |
+| Report PDF tradizionale | Dati frammentati e non confrontabili nel tempo |
+
+TALPA combina misura corrosione, velocità, indipendenza dall’operatore, digital twin e archivio storico.
+
+## 5.5 Punto debole principale
+
+La parte di **predictive maintenance AI** è roadmap. Oggi il prodotto forte è corrosion assessment, digital twin, ispezione più veloce e dati strutturati.
+
+Non bisogna far passare l’idea che il modello predittivo sia già pienamente operativo.
+
+## 5.6 Domande PSN probabili e risposte
+
+| Domanda | Risposta consigliata |
+|---|---|
+| È solo un drone? | No. Il drone è il mezzo. Il core è il payload brevettato per misure elettrochimiche contactless sulla corrosione. |
+| Misura corrosione reale? | Misura il potenziale di corrosione, indicatore del rischio/probabilità di corrosione dell’armatura interna. |
+| È standardizzato? | Viene citato ASTM C876. Va verificata l’applicabilità al contesto italiano e la responsabilità del report. |
+| Chi firma il report tecnico? | Punto critico da chiarire. Prima di POC pubblico serve definire responsabilità tecnica. |
+| È già predittiva? | No, o meglio: la predizione è roadmap basata sull’accumulo di dataset. Oggi il valore è condition assessment più digital twin. |
+| Serve chiudere la strada? | Il claim è riduzione o eliminazione di ponteggi/chiusure, ma dipende dall’asset e dal piano di sicurezza. |
+
+## 5.7 Cose da non dire
+
+- Non dire “drone AI per ponti”.
+- Non dire che sostituisce tutte le ispezioni ufficiali.
+- Non dire che è già manutenzione predittiva matura.
+- Non dire che non servono autorizzazioni.
+- Non promettere zero chiusure in assoluto.
+
+## 5.8 Informazioni da chiedere subito
+
+1. Esempio report tecnico.
+2. Standard e certificazioni applicabili.
+3. Responsabilità firma report.
+4. Accuratezza vs misurazione manuale.
+5. Safety plan.
+6. Autorizzazioni drone.
+7. Export digital twin.
+8. Pricing inspection / subscription.
+9. Casi con asset pubblici.
+10. Roadmap AI predittiva.
+
+---
+
+# 6. Surwiz — Product &amp; Technology Deep Dive
+
+## 6.1 Spiegazione chiara
+
+Surwiz prende feedback testuali non strutturati — risposte aperte, survey, commenti, segnalazioni — e li trasforma in insight e azioni operative.
+
+La differenza rispetto a un tool survey non è la raccolta del dato. È l’analisi semantica e la generazione di un piano d’azione.
+
+## 6.2 Tecnologia
+
+| Componente | Funzione |
+|---|---|
+| Data ingestion | Import da Excel, CSV, CRM, survey tool |
+| AI processing | Analisi semantica con AI generativa |
+| Prompt engine | Configura obiettivo analisi senza sviluppo custom |
+| Action report | Genera report con priorità e azioni |
+| Microservizi | Architettura scalabile su AWS |
+| Azure OpenAI | LLM in perimetro europeo dichiarato |
+| MongoDB | Database applicativo dichiarato |
+| Frontend React / backend Node.js | Stack applicativo dichiarato |
+
+## 6.3 Use case concreti PA
+
+**Survey cittadini.** “Cosa non funziona nei servizi digitali comunali?” Output: cluster problemi e azioni correttive.
+
+**Consultazione pubblica.** Raccolta contributi aperti, sintesi temi e priorità.
+
+**Feedback su sportelli o app.** Analisi pain point, azioni su UX, comunicazione, processo.
+
+**Feedback interno PA.** Inefficienze operative segnalate dai dipendenti, priorità organizzative.
+
+## 6.4 Differenziazione
+
+| Alternativa | Limite |
+|---|---|
+| Google Forms / SurveyMonkey | Raccolgono dati, ma analisi qualitativa limitata |
+| Qualtrics / Medallia | Enterprise, costose, complesse |
+| BI tradizionale | Funziona bene su dati numerici, meno su testo aperto |
+| Analisi manuale | Lenta, soggettiva, non scalabile |
+
+La frase chiave da usare: **Surwiz non sostituisce gli strumenti di raccolta feedback; aggiunge uno strato di intelligenza per trasformare risposte aperte in azioni.**
+
+## 6.5 Punto debole principale
+
+Per una PA, il problema non è solo generare insight. È dimostrare che quegli insight sono tracciabili, verificabili, non inventati, collegabili alle risposte originali e gestiti nel rispetto privacy.
+
+Auditabilità e data flow sono il centro.
+
+## 6.6 Domande PSN probabili e risposte
+
+| Domanda | Risposta consigliata |
+|---|---|
+| È diverso da un tool survey? | Sì. I tool survey raccolgono risposte; Surwiz analizza testo aperto e genera un piano d’azione. |
+| I dati vanno su OpenAI? | I materiali indicano OpenAI su Azure in perimetro europeo. Serve data flow completo prima del POC. |
+| Le azioni sono spiegabili? | È un punto da verificare. Per PA serve tracciabilità tra azione proposta e risposte originali. |
+| Funziona con pochi dati? | Probabilmente sì, ma la qualità dipende da quantità e qualità delle risposte. Va testato. |
+| Può analizzare consultazioni pubbliche? | Sì come caso d’uso, purché ci sia validazione umana e tracciabilità. |
+
+## 6.7 Cose da non dire
+
+- Non dire che “decide” cosa deve fare l’ente.
+- Non dire che elimina la validazione umana.
+- Non dire che le raccomandazioni sono oggettive senza audit.
+- Non promettere risultati uguali su qualunque dataset.
+
+## 6.8 Informazioni da chiedere subito
+
+1. Data flow.
+2. Policy training dati.
+3. Esempio report.
+4. Tracciabilità fonte → insight.
+5. Gestione PII.
+6. API docs.
+7. DPA.
+8. Pricing POC.
+9. Accuratezza su casi test.
+10. Funzionamento prompt configuration.
+
+---
+
+# 7. Act4City — Product &amp; Technology Deep Dive
+
+## 7.1 Spiegazione chiara
+
+Act4City è una piattaforma AI-first per servizi comunali. Raccoglie informazioni pubbliche dell’ente, le struttura in una knowledge base e permette ai cittadini di fare domande tramite canali familiari: WhatsApp, Telegram, telefono e sito.
+
+## 7.2 Tecnologia
+
+| Componente | Funzione |
+|---|---|
+| Scraper / ingestion | Acquisizione da siti, documenti, ordinanze, API |
+| Knowledge Management 2.0 | Trasforma contenuti non strutturati in base interrogabile |
+| Custom Agentic AI | Agenti specializzati su domini comunali |
+| RAG / retrieval | Risposta basata su fonti comunali |
+| Canali | WhatsApp, telefono, Telegram, web |
+| Dashboard | Analytics su domande, problemi, lacune informative |
+| External APIs | Maps API, ordinanze, dati in tempo reale |
+
+## 7.3 Use case concreti
+
+**Comune / URP digitale.** Cittadino chiede informazioni su uffici, modulistica, ZTL, parcheggi, trasporti.
+
+**Mobilità comunale.** Caso POC Prato: parcheggi, ZTL, aree pedonali, permessi, trasporto pubblico, ordinanze.
+
+**Comunicazione social / redazione.** Generazione contenuti da fonti ufficiali e controllo interno prima della pubblicazione.
+
+**Allerte meteo.** Monitoraggio allerte e generazione comunicazioni.
+
+**Bilancio partecipativo.** Raccolta idee via chat, gestione votazione con SPID: interessante, ma da trattare come modulo/progetto in sviluppo.
+
+## 7.4 Differenziazione
+
+Act4City va distinta da chatbot generico, FAQ statiche, call center e portale istituzionale. Il vantaggio è il focus sul comune: knowledge base comunale, aggiornamento fonti, canali usati dai cittadini, analytics per l’ente e accessibilità tramite voce.
+
+## 7.5 Punto debole principale
+
+Il rischio è responsabilità della risposta. PSN chiederà: **“Se l’assistente dà una risposta sbagliata su una pratica amministrativa, chi ne risponde?”**
+
+Bisogna avere risposta su fonti citate, fallback, escalation, validazione, aggiornamento e log.
+
+## 7.6 Domande PSN probabili e risposte
+
+| Domanda | Risposta consigliata |
+|---|---|
+| È solo un chatbot? | No. È un sistema di knowledge management comunale con interfacce conversazionali e dashboard analytics. |
+| Da dove prende le informazioni? | Sito, documenti, ordinanze, API e fonti comunali. Il meccanismo preciso di aggiornamento va visto in demo. |
+| Cita le fonti? | Nei materiali è indicata capacità di fornire fonti per le risposte. Da verificare in demo. |
+| Come evita errori? | Serve verificare guardrail, fallback, fonte citata ed escalation. È punto critico. |
+| È scalabile su più comuni? | Il modello dichiarato è scalabile; va valutato su onboarding, qualità fonti e costi canali. |
+| Gestisce telefono? | Sì, il canale telefono/voice è previsto nei materiali. Serve demo specifica. |
+
+## 7.7 Cose da non dire
+
+- Non dire che sostituisce l’URP.
+- Non dire che automatizza tutte le pratiche.
+- Non dire che può rispondere correttamente se il sito comunale è errato.
+- Non presentare bilancio partecipativo e social automation come core già maturo senza verifica.
+
+## 7.8 Informazioni da chiedere subito
+
+1. Demo live.
+2. Data flow conversazioni.
+3. Font citation.
+4. Guardrail.
+5. Escalation.
+6. Policy log.
+7. Pricing canali.
+8. Setup medio per comune.
+9. Differenza tra moduli pronti e in sviluppo.
+10. Documentazione privacy.
+
+---
+
+# 8. Heres / ASK4PA — Product &amp; Technology Deep Dive
+
+## 8.1 Spiegazione chiara
+
+ASK4PA è una piattaforma di orchestrazione agentica per la PA. Non si limita a rispondere alle domande: può orientare il cittadino, aprire ticket, smistare richieste, gestire comunicazioni interne, integrare voice agent e collegarsi a sistemi esterni.
+
+## 8.2 Tecnologia
+
+| Componente | Funzione |
+|---|---|
+| RSV3 / piattaforma core | Base tecnologica delle soluzioni Heres |
+| Orchestratore | Coordina agenti specializzati |
+| Moduli agentici | Orienta, Ticket, Contatta, Recall, Voice |
+| RAG dedicato | Knowledge base per singolo modulo/dominio |
+| N8N self-hosted | Orchestrazione workflow multi-step e cross-system |
+| Dashboard | Analytics, storico conversazioni, trigger, KB, ticket |
+| Multimodello | Possibilità di usare Azure, Gemini, Anthropic, altri LLM |
+| Datadog / observability | Monitoraggio input/output dichiarato |
+| AWS Frankfurt | Infrastruttura cloud europea dichiarata |
+
+## 8.3 Moduli principali
+
+| Modulo | Funzione |
+|---|---|
+| **Ask Orienta** | Accompagna il cittadino nell’accesso ai servizi PA |
+| **Ask Ticket** | Registra e trasforma richieste in ticket strutturati |
+| **Ask Contatta** | Gestisce comunicazioni interne, campagne, emergenze |
+| **Live chat** | Escalation a operatore umano |
+| **Voice Agent** | Accessibilità telefonica |
+| **Salus Agent** | Moduli sanità: patient journey, recall, prevenzione, booking |
+
+## 8.4 Differenziazione rispetto ad Act4City
+
+| Dimensione | Act4City | ASK4PA |
+|---|---|---|
+| Focus | Assistente cittadino per comuni | Piattaforma modulare per processi PA |
+| Core | Knowledge base comunale + canali cittadini | Orchestrazione agentica + workflow |
+| Output | Risposte, analytics, assistenza informativa | Risposte, ticket, routing, campagne, workflow |
+| Maturità PA | POC comunale / focus GovTech puro | Moduli PA + sanità, MePA dichiarato |
+| Rischio | Accuratezza risposta e fonte | Effort configurazione e governance flussi |
+
+## 8.5 Punto debole principale
+
+Il rischio è “quanto è prodotto standard e quanto è progetto custom”. Se PSN chiede “cosa posso comprare domani?”, servono moduli pronti, scheda MePA, tempi di delivery, configurazioni incluse, integrazioni escluse e ownership dei flussi.
+
+## 8.6 Domande PSN probabili e risposte
+
+| Domanda | Risposta consigliata |
+|---|---|
+| È un chatbot? | No. È una piattaforma multi-agente con moduli per orientamento, ticket, comunicazioni e voice. |
+| È su MePA? | La startup dichiara presenza su MePA. Serve acquisire scheda/offerta specifica. |
+| È zero lock-in? | La logica dichiarata è basata anche su N8N open source e flussi portabili, ma va verificata contrattualmente. |
+| Quali moduli sono pronti? | Orienta, Ticket e Contatta sono presentati come moduli centrali; serve demo e lista readiness. |
+| Può andare on-prem? | Nei materiali si dà per sensibile la richiesta PA; loro parlano di AWS Frankfurt e possibilità di on-prem per componenti, ma va chiarito. |
+| Come riduce hallucination? | Metodologia ERES, guardrail, monitoring e hyper-care. Servono evidenze e test. |
+
+## 8.7 Cose da non dire
+
+- Non dire che è “solo chatbot”.
+- Non dire che tutte le integrazioni sono già pronte.
+- Non dire che N8N elimina automaticamente ogni lock-in.
+- Non dire che on-prem è sempre disponibile se non confermato.
+- Non dire che gestisce qualunque processo PA senza custom.
+
+## 8.8 Informazioni da chiedere subito
+
+1. Demo moduli.
+2. Scheda MePA.
+3. Moduli pronti vs roadmap.
+4. Architettura RSV3.
+5. Export flussi N8N.
+6. Policy modelli LLM.
+7. Guardrail.
+8. On-prem / cloud options.
+9. Pricing modulare.
+10. Esempi workflow reali.
+
+---
+
+# 9. Civimatica — Product &amp; Technology Deep Dive
+
+## 9.1 Spiegazione chiara
+
+Civimatica sviluppa un dispositivo “Vision” per osservare lo spazio urbano e trasformare video/sensori in dati utilizzabili: traffico, parcheggi, deviazioni, semafori, incidenti e scenari digital twin.
+
+## 9.2 Tecnologia
+
+| Componente | Funzione |
+|---|---|
+| Vision device | Cubo circa 15x15 cm con camera e sensori |
+| Edge AI | Elaborazione video sul dispositivo |
+| Computer vision | Rileva traffico, parcheggi, veicoli, anomalie |
+| Privacy filtering | Rimozione dati personali prima della trasmissione |
+| Digital twin | Simulazione urbana e stato città |
+| Simulation engine | What-if analysis su infrastrutture e mobilità |
+| API | Integrazione con app, TPL, sistemi semaforici, smart city |
+
+## 9.3 Use case concreti
+
+**Autobus.** Rileva traffico davanti al bus, aggiorna ETA più accurati, rileva fermate chiuse o deviazioni.
+
+**Parcheggi.** Rileva posti liberi, misura dimensione spazio, guida il veicolo verso parcheggio compatibile.
+
+**Semafori.** Rileva presenza/flusso, propone ottimizzazione del tempo di rosso/verde.
+
+**Incidenti.** Rilevamento incidente, simulazione dispatch ambulanza, priorità semaforica per veicolo di emergenza.
+
+## 9.4 Differenziazione
+
+La distinzione da Google Maps/Waze è chiave: Google/Waze usa GPS e dati smartphone; Civimatica usa percezione fisica del contesto stradale. Può vedere una fermata chiusa, un parcheggio libero, una deviazione, un incidente, una dimensione del posto.
+
+## 9.5 Punto debole principale
+
+Civimatica è la più esposta su privacy e maturità. È una soluzione fisica, vision-based, con device in città. PSN potrebbe subito chiedere: registra immagini? salva immagini? chi autorizza? serve DPIA? quanto è accurata? quanti device servono? è già testata in ambiente reale?
+
+## 9.6 Domande PSN probabili e risposte
+
+| Domanda | Risposta consigliata |
+|---|---|
+| È videosorveglianza? | La proposta dichiarata è edge AI privacy-first: il video viene processato sul device e vengono trasmessi solo metadati. Serve data flow e DPIA. |
+| Le immagini escono dal device? | Da verificare con documentazione tecnica. È la domanda più importante. |
+| Quanti device servono? | Dipende dal perimetro: corridoio urbano, incrocio, linea bus, area parcheggi. Serve scoping. |
+| È integrabile con semafori reali? | È un use case dichiarato, ma l’integrazione dipende dall’infrastruttura locale. |
+| Quanto costa? | Modello Device-as-a-Service dichiarato: €200-500/mese/device. Serve preventivo POC. |
+| È già validata? | Sono in fase di pilot, in particolare Novara/Serravalle secondo materiali. Serve evidenza campo. |
+
+## 9.7 Cose da non dire
+
+- Non dire che risolve il traffico cittadino.
+- Non dire che non ci sono problemi privacy.
+- Non dire che può controllare semafori senza integrazione.
+- Non dire che il digital twin nazionale è già pronto.
+- Non dire che sostituisce Google Maps.
+
+## 9.8 Informazioni da chiedere subito
+
+1. Data flow privacy.
+2. Le immagini vengono salvate o no.
+3. DPIA template.
+4. Scheda device.
+5. Accuracy benchmark.
+6. Requisiti installazione.
+7. Pilot evidence.
+8. API docs.
+9. Pricing POC.
+10. Integrazione semafori/TPL.
+
+---
+
+# 10. ContinualIST — Product &amp; Technology Deep Dive
+
+## 10.1 Spiegazione chiara
+
+ContinualIST sviluppa modelli per prevedere dati che cambiano nel tempo: consumo energetico, domanda servizi, anomalie, guasti, spesa, flussi. Il prodotto Credence/ContinualIST mira a rendere il forecasting plug&amp;play: meno training, meno data scientist, più adattamento automatico.
+
+## 10.2 Tecnologia
+
+| Componente | Funzione |
+|---|---|
+| Foundation model | Modello generale per serie temporali |
+| Continual adaptation | Aggiornamento/adattamento ai cambiamenti |
+| Mini agents | Componenti specializzati che operano su task/asset |
+| Edge/on-board execution | Possibilità di eseguire modelli anche su dispositivi locali |
+| Cloud API | Forecasting as-a-service |
+| Software package | Deploy on-prem/on-board |
+| Dashboard | Visualizzazione insights, anomalie, previsioni |
+| Agent-as-a-Service | Lifecycle automatizzato di design, deploy, monitor, update |
+
+## 10.3 Use case concreti
+
+**Anomaly detection su satelliti.** Riduzione dati trasmessi e alert solo quando serve.
+
+**Frode/anomalie energia.** Rilevamento meter tampering ed early detection.
+
+**Drainage pumps.** Previsione guasti 16 ore prima e riduzione costi flood/railway.
+
+**PA / PSN.** Forecast spesa pubblica, consumi energia edifici pubblici, domanda servizi digitali, anomalie budget.
+
+## 10.4 Differenziazione
+
+| Alternativa | Limite |
+|---|---|
+| Modelli custom | Richiedono training e data scientist |
+| AutoML | Automatizza parte del lavoro, ma richiede setup/tuning |
+| BI forecast base | Previsioni semplici, meno robuste su anomalie/drift |
+| Team data science interno | Costoso e poco scalabile su tanti enti |
+
+La frase chiave: **Zero-shot non significa “senza dati” o “sempre perfetto”. Significa che non serve addestrare da zero un modello custom sul dataset cliente; la performance va comunque misurata contro baseline.**
+
+## 10.5 Punto debole principale
+
+Il materiale è molto forte su critical assets, aerospace, energy e anomaly detection. Per PSN bisogna tradurre meglio in casi PA/FinOps concreti.
+
+Il rischio è sembrare troppo “ricerca AI” e poco “prodotto PA”.
+
+## 10.6 Domande PSN probabili e risposte
+
+| Domanda | Risposta consigliata |
+|---|---|
+| È una piattaforma FinOps? | No. È un motore di forecasting/anomaly detection applicabile a FinOps, energia e domanda servizi. |
+| Serve storico dati? | Il claim è zero-shot/cold-start, ma servono comunque dati di input e va verificata performance sul caso specifico. |
+| È più accurato di modelli tradizionali? | Va dimostrato con confronto baseline su dataset POC. |
+| Può girare on-prem? | Il materiale parla di software package/on-board execution. Serve dettaglio deployment. |
+| I dati vengono usati per training? | Da verificare. Per PSN è punto critico. |
+| Che output produce? | Forecast, anomaly alerts, dashboard, insight in linguaggio naturale, potenzialmente API. |
+
+## 10.7 Cose da non dire
+
+- Non dire “prevede qualsiasi cosa”.
+- Non dire che non servono dati.
+- Non dire che è già una piattaforma FinOps completa.
+- Non promettere accuratezza senza baseline.
+- Non usare zero-shot come buzzword senza spiegarlo.
+
+## 10.8 Informazioni da chiedere subito
+
+1. API docs.
+2. Requisiti minimi dati.
+3. Esempi output.
+4. Baseline comparisons.
+5. Policy training dati.
+6. Deployment options.
+7. Pricing API/package/dashboard.
+8. Data residency.
+9. POC su dataset PA.
+10. Interpretabilità e metriche forecast.
+
+---
+
+# 11. Domande PSN trasversali: banca risposte
+
+## 11.1 “Quali sono davvero prodotti e quali sono più prototipi?”
+
+| Startup | Lettura |
+|---|---|
+| iotilize.me | Prodotto già testato su casi reali; attenzione a manutenzione sensori e integrazione PA |
+| FEDRO | Prototipo/pre-MVP; adatto a co-design e POC tecnico, non a deployment immediato |
+| TALPA | Hardware measurement TRL alto; piattaforma software ancora in evoluzione; predictive AI roadmap |
+| Surwiz | Prodotto digitale già utilizzabile; verificare auditabilità e data flow |
+| Act4City | Prodotto dimostrabile; verificare moduli maturi vs sviluppi in corso |
+| ASK4PA | Piattaforma e moduli più strutturati; verificare readiness per singolo modulo |
+| Civimatica | Potenziale alto ma ancora pilot-stage; privacy e device validation critici |
+| ContinualIST | Tecnologia avanzata e validata su use case critical assets; da tradurre in PA/FinOps |
+
+## 11.2 “Quali sono più facili da testare?”
+
+Più facili:
+- Surwiz;
+- Act4City;
+- ASK4PA;
+- ContinualIST;
+- iotilize.me se il perimetro è centro raccolta/container.
+
+Più complessi:
+- FEDRO, perché serve dataset reale e scoping data quality;
+- TALPA, perché serve asset fisico e autorizzazioni;
+- Civimatica, perché serve installazione urbana e privacy assessment.
+
+## 11.3 “Dove rischiamo di più?”
+
+| Startup | Rischio maggiore |
+|---|---|
+| iotilize.me | Hardware maintenance / sensor accuracy |
+| FEDRO | Product readiness |
+| TALPA | Technical certification / report responsibility |
+| Surwiz | Explainability and auditability of AI recommendations |
+| Act4City | Wrong answers to citizens / escalation |
+| ASK4PA | Product vs custom complexity |
+| Civimatica | Privacy and urban deployment |
+| ContinualIST | Translation from AI research to PA use case |
+
+---
+
+# 12. Checklist materiali da ottenere prima del confronto con PSN
+
+## Obbligatori per tutte
+
+- product deck aggiornato;
+- demo o video prodotto;
+- architettura tecnica;
+- data flow;
+- hosting e data residency;
+- subprocessor;
+- policy training dati;
+- pricing POC;
+- API docs se presenti;
+- casi cliente;
+- DPA/privacy documentation.
+
+## Specifici
+
+| Startup | Documento prioritario |
+|---|---|
+| iotilize.me | Scheda tecnica sensori |
+| FEDRO | Demo MVP + output prima/dopo |
+| TALPA | Technical validation report + esempio report ispezione |
+| Surwiz | Auditability/source traceability report |
+| Act4City | Guardrail + escalation policy |
+| ASK4PA | Scheda MePA + moduli pronti |
+| Civimatica | DPIA/data flow + device specs |
+| ContinualIST | Benchmark e API docs |
+
+---
+
+# 13. La postura giusta con PSN
+
+Non bisogna vendere le startup. Bisogna presentarle con una postura da advisor:
+
+&gt; “Questa soluzione è interessante per questi motivi. Il prodotto funziona così. Il possibile use case è questo. Il vantaggio rispetto alle alternative è questo. Prima di procedere a POC vanno verificati questi punti.”
+
+La risposta migliore non è sempre quella più entusiasta. È quella più solida.
+
+## Formula utile
+
+&gt; “Il caso d’uso è chiaro e potenzialmente rilevante. La tecnologia va però validata su tre dimensioni: dati/asset necessari, integrazione con i sistemi dell’ente e responsabilità operativa del risultato.”
+
+---
+
+# 14. Priorità prossime 48 ore
+
+1. Mandare information request mirata a tutte le startup.
+2. Chiedere demo/video accessibili.
+3. Chiedere pricing POC.
+4. Chiedere data flow e policy training dati per tutte le soluzioni AI.
+5. Per FEDRO, chiarire cosa è disponibile oggi.
+6. Per Civimatica, chiarire privacy e immagini.
+7. Per TALPA, chiarire responsabilità report e standard.
+8. Per Act4City/ASK4PA, chiarire guardrail, escalation e moduli pronti.
+9. Per ContinualIST, chiedere benchmark e dataset requirements.
+10. Aggiornare dashboard solo dopo aver completato i punti tecnici essenziali.
+
+---
+
+## 15. Conclusione spietata
+
+Il materiale attuale è sufficiente per una presentazione di scouting.  
+Non è ancora sufficiente per una due diligence tecnica robusta.
+
+Il lavoro da fare ora è spostare il focus da “startup interessanti” a **prodotti verificabili**:
+
+- cosa entra nel sistema;
+- cosa succede dentro;
+- cosa esce;
+- cosa è proprietario;
+- cosa è verificato;
+- cosa è ancora claim;
+- cosa serve per un POC.
+
+Solo così WDA può presentarsi al PSN non come intermediario di startup, ma come advisor capace di filtrare, interrogare e rendere utilizzabili le soluzioni.
+</pre></main></body></html>
